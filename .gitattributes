@@ -1,0 +1,2 @@
+# Los scripts de Git necesitan saltos de linea LF tambien en Windows
+* text=auto eol=lf
