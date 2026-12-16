@@ -1,0 +1,2 @@
+# Antes de cada "git push" se pasan los tests. Si fallan, no se sube nada.
+npm run coverage
