@@ -34,7 +34,7 @@ Hace falta Node 22.12 o superior, o Node 24.
 
 1. Crea un proyecto nuevo en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega todo el contenido de `supabase/esquema.sql` y ejecútalo.
-3. En **Authentication > Sign In / Providers > Email**, desactiva **Confirm email**. Así se puede entrar nada más registrarse.
+3. En **Authentication > Sign In / Providers**, apartado **User Signups**, desactiva **Confirm email**. Así se puede entrar nada más registrarse.
 4. Antes de jugar con toda la clase, sube los límites en **Authentication > Rate Limits** (ver [Muchos jugadores a la vez](#muchos-jugadores-a-la-vez)).
 
 ### 2. En local
