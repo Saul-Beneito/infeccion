@@ -11,7 +11,7 @@ const sinAnimaciones = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 //    recorte   { fila, columna, lado } para enseñar solo un trozo del tablero
 //    alPulsar  si no se indica, el tablero es solo para mirar
 export function crearTableroVista({
-    nombres = { 1: 'azul', 2: 'roja' },
+    nombres = { 1: 'virus', 2: 'bacteria' },
     recorte = { fila: 0, columna: 0, lado: LADO },
     alPulsar = null
 }) {
@@ -37,6 +37,8 @@ export function crearTableroVista({
             class: 'casilla',
             tabindex: casillas.size === 0 && alPulsar ? 0 : -1,
             'data-posicion': posicion,
+            // Cada microbio está girado de una manera, para que no parezcan copias
+            style: `--giro: ${posicion * 11 % 29 - 14}deg`,
             // pointerdown responde antes que click: en este juego importa
             onpointerdown: (evento) => evento.button === 0 && pulsar(posicion),
             onkeydown: (evento) => usarTeclado(evento, posicion)

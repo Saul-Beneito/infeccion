@@ -8,11 +8,11 @@ import { crearTableroVista } from '../tableroVista.js';
 // CÓMO JUGAR: un tutorial para pulsar y, debajo, las reglas.
 // El tutorial usa la misma función reaccionar() que el juego de verdad.
 
-// Las lecciones se dibujan como texto: A es azul, R es roja y .. vacía
+// Las lecciones se dibujan como texto: A es tuya, R es del rival y .. vacía
 const LECCIONES = [
     {
         titulo: 'Carga',
-        texto: 'Las azules son tuyas. Pulsa la que está señalada para sumarle 1.',
+        texto: 'Los virus verdes son tuyos. Pulsa el que está señalado para sumarle 1.',
         despues: 'Ha pasado de 2 a 3. Con un 3 tiembla: está a punto de explotar.',
         pulsar: 5,
         dibujo: ['.. .. .. ..', '.. A2 .. ..', '.. .. .. ..', '.. .. .. ..']
@@ -26,15 +26,15 @@ const LECCIONES = [
     },
     {
         titulo: 'Contagia',
-        texto: 'Las explosiones también roban casillas al rival, que es el rojo.',
-        despues: 'La roja que tenía un 2 ahora es tuya, y con un 3.',
+        texto: 'Las explosiones también roban casillas al rival: las bacterias rosas.',
+        despues: 'La bacteria que tenía un 2 ahora es un virus tuyo, y con un 3.',
         pulsar: 5,
         dibujo: ['.. .. .. ..', '.. A3 R2 ..', '.. .. .. ..', '.. .. .. ..']
     },
     {
         titulo: 'Encadena',
         texto: 'Si una vecina llega a 4 también explota, y así sucesivamente.',
-        despues: 'Has quitado todas las rojas de un solo toque. Ojo: un 3 tuyo al lado '
+        despues: 'Has contagiado a todas las bacterias de un solo toque. Ojo: un 3 tuyo al lado '
             + 'del rival también puede explotar a su favor.',
         pulsar: 5,
         dibujo: ['.. A1 .. ..', '.. A3 R3 R1', '.. A2 R3 ..', '.. .. R1 ..']

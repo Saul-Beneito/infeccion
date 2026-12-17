@@ -4,6 +4,7 @@ import {
 import { crearPractica } from '../../juego/practica.js';
 import { contarCasillas } from '../../juego/tablero.js';
 import { crearPartidaOnline } from '../../servidor/partidaOnline.js';
+import { crearMicrobio } from '../dibujos.js';
 import { crear } from '../dom.js';
 import { crearTableroVista } from '../tableroVista.js';
 
@@ -59,7 +60,8 @@ function vistaPartida({ irA, fallar }, crearPartida, acciones) {
         return {
             nombre,
             puntos,
-            elemento: crear('div', { class: 'jugador', 'data-dueno': jugador }, nombre, puntos)
+            elemento: crear('div', { class: 'jugador', 'data-dueno': jugador },
+                crearMicrobio(jugador), nombre, puntos)
         };
     };
     const marcadores = { 1: marcador(1), 2: marcador(2) };
@@ -183,6 +185,7 @@ function vistaPartida({ irA, fallar }, crearPartida, acciones) {
         panelActual = clave;
         panel.hidden = !clave;
         panel.className = `panel ${clave.split('-')[0]}`;
+        panel.dataset.dueno = clave === 'final' ? datos.ganador : 0;
         panel.replaceChildren(...contenidoDelPanel(clave, datos, yo));
     }
 
@@ -207,14 +210,14 @@ function vistaPartida({ irA, fallar }, crearPartida, acciones) {
         if (clave.startsWith('cuenta')) {
             return [
                 crear('strong', { class: 'numero' }, clave.split('-')[1]),
-                yo && crear('p', {}, yo === 1 ? 'Juegas con las azules' : 'Juegas con las rojas')
+                yo && crear('p', {}, yo === 1 ? 'Eres el virus verde' : 'Eres la bacteria rosa')
             ].filter(Boolean);
         }
         if (clave === 'contando') return [crear('h2', {}, '¡Tiempo!')];
         if (clave === 'final') {
             return [
                 crear('h2', {}, tituloFinal(datos, yo)),
-                crear('p', { class: 'resultado' }, `${datos.puntos1} a ${datos.puntos2}`),
+                crear('p', { class: 'resultado' }, textoResultado(datos, yo)),
                 boton(yo ? 'Jugar otra' : 'Volver', acciones.otraVez),
                 boton('Ver el tablero', () => { panel.hidden = true; }, 'enlace')
             ];
@@ -225,7 +228,14 @@ function vistaPartida({ irA, fallar }, crearPartida, acciones) {
     function tituloFinal({ ganador, uno, dos }, yo) {
         if (ganador === 0) return 'Empate';
         if (!yo) return `Gana ${(ganador === 1 ? uno : dos).nombre}`;
-        return ganador === yo ? '¡Has ganado!' : 'Has perdido';
+        return ganador === yo ? '¡Contagio total!' : 'Te han contagiado';
+    }
+
+    // Primero van los puntos de quien mira la pantalla
+    function textoResultado({ ganador, puntos1, puntos2 }, yo) {
+        const puntos = yo === 2 ? `${puntos2} a ${puntos1}` : `${puntos1} a ${puntos2}`;
+        if (!yo || ganador === 0) return puntos;
+        return `Has ${ganador === yo ? 'ganado' : 'perdido'} ${puntos}`;
     }
 
     // ---------- INICIO Y FINAL ----------

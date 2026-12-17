@@ -8,7 +8,7 @@ Juego web para dos jugadores en tiempo real. Cargas tus casillas hasta que explo
 
 ## Reglas
 
-1. El tablero tiene 8x8 casillas. Cada una tiene un número y puede ser azul, roja o estar vacía.
+1. El tablero tiene 8x8 casillas. Cada una tiene un número y puede ser tuya, del rival o estar vacía. Uno juega con virus verdes y el otro con bacterias rosas.
 2. Cada jugador empieza con una sola casilla, con un 3, cerca de su esquina.
 3. Al pulsar una casilla tuya le sumas 1. No puedes pulsar las vacías ni las del rival.
 4. Al llegar a **4 explota**: se vacía y suma 1 a sus vecinas de arriba, abajo, izquierda y derecha, que pasan a ser tuyas con el número que tuvieran. Si alguna llega a 4, también explota.
@@ -17,7 +17,7 @@ Juego web para dos jugadores en tiempo real. Cargas tus casillas hasta que explo
 7. **Combo:** una cadena de 5 explosiones da 1 punto extra, una de 6 da 2, y de 7 en adelante, 3.
 8. A los **2 minutos** se suman casillas y combos, y gana quien tenga más. Si dejas al rival sin casillas, ganas en el acto.
 
-Un ejemplo. Azul (A) pulsa su casilla A3 y con un solo toque se queda con todas las rojas (R):
+Un ejemplo. El virus (A) pulsa su casilla A3 y con un solo toque contagia a todas las bacterias (R):
 
 ```
    ANTES                  DESPUÉS
@@ -70,6 +70,7 @@ src/
     sincronizador.js     Pone los movimientos en orden y pide los que faltan
     partidaOnline.js     Une las reglas, la API y el WebSocket
   ui/                  Las pantallas
+    dibujos/             Los SVG: menú, virus y bacteria
 supabase/esquema.sql   Tablas, disparadores, permisos y avisos
 tests/
 ```

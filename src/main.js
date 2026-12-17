@@ -40,13 +40,18 @@ function fallar(error) {
 
 function pintarMenu() {
     const sesion = api?.leerSesion();
+    const enlace = (ruta, texto) => crear('a', {
+        href: `#${ruta}`,
+        'aria-current': (location.hash.slice(1) || '/') === ruta ? 'page' : null
+    }, texto);
 
     document.getElementById('menu').replaceChildren(
-        crear('a', { href: '#/como-jugar' }, 'Cómo jugar'),
-        crear('a', { href: '#/practica' }, 'Practicar'),
+        enlace('/', 'Jugar'),
+        enlace('/practica', 'Practicar'),
+        enlace('/como-jugar', 'Cómo jugar'),
         sesion
             ? crear('button', { type: 'button', class: 'enlace', onclick: cerrarSesion }, 'Salir')
-            : crear('a', { href: '#/entrar' }, 'Entrar')
+            : enlace('/entrar', 'Entrar')
     );
 }
 

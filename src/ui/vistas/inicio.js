@@ -1,7 +1,5 @@
-import { elegirCasilla } from '../../juego/bot.js';
-import { crearEstado, haTerminado, mover } from '../../juego/partida.js';
+import { crearMenu, crearMicrobio, crearNombre } from '../dibujos.js';
 import { crear } from '../dom.js';
-import { crearTableroVista } from '../tableroVista.js';
 
 // PÁGINA PRINCIPAL: portada si no hay sesión, y sala y ranking si la hay
 export const vistaInicio = (contexto) =>
@@ -9,59 +7,23 @@ export const vistaInicio = (contexto) =>
 
 // ---------- PORTADA ----------
 
-function vistaPortada() {
-    const tablero = crearTableroVista({});
-    tablero.elemento.inert = true; // es un adorno: ni se pulsa ni se lee
-
-    // Dos robots juegan de fondo. Cada movimiento se hace 1,3 s después del
-    // anterior, así siempre tienen energía.
-    let estado = crearEstado();
-    let turno = 1;
-    tablero.pintar(estado.tablero);
-
-    const temporizador = setInterval(() => {
-        const ms = estado.ms + 1300;
-        if (haTerminado(estado, ms)) {
-            estado = crearEstado();
-            tablero.pintar(estado.tablero);
-            return;
-        }
-        const jugada = mover(estado, {
-            jugador: turno, casilla: elegirCasilla(estado.tablero, turno), ms
-        });
-        estado = jugada.estado;
-        tablero.animar(jugada.olas);
-        turno = 3 - turno;
-    }, 900);
-
-    const elemento = crear('section', { class: 'portada' },
+const vistaPortada = () => ({
+    elemento: crear('section', { class: 'portada' },
         crear('div', {},
-            crear('h1', {}, 'Carga, explota y contagia'),
-            crear('p', { class: 'entrada' }, 'Dos jugadores, un tablero y dos minutos. Sin turnos: '
-                + 'gana quien infecte más casillas.'),
-            crear('div', { class: 'acciones' },
-                crear('a', { class: 'boton', href: '#/entrar' }, 'Jugar en línea'),
-                crear('a', { class: 'boton secundario', href: '#/practica' }, 'Practicar')),
-            crear('a', { class: 'enlace', href: '#/como-jugar' }, 'Aprender a jugar en un minuto')),
-        tablero.elemento);
-
-    return {
-        elemento,
-        cerrar() {
-            clearInterval(temporizador);
-            tablero.detener();
-        }
-    };
-}
+            crear('h1', {}, ...crearNombre()),
+            crear('p', { class: 'entrada' },
+                'Carga tus células, hazlas explotar y contagia el tablero antes que tu rival.')),
+        crearMenu())
+});
 
 // ---------- SALA Y RANKING ----------
 
 function vistaSala({ api, realtime, irA, fallar }) {
     const yo = api.leerSesion();
     const sala = crear('ul', { class: 'sala' });
-    const ranking = crear('tbody');
+    const ranking = crear('ol', { class: 'ranking' });
     const botonCrear = crear('button', {
-        class: 'boton', type: 'button', onclick: () => entrarEn(() => api.crearPartida())
+        class: 'boton brote', type: 'button', onclick: () => entrarEn(() => api.crearPartida())
     }, 'Crear partida');
 
     const elemento = crear('div', { class: 'principal' },
@@ -70,13 +32,9 @@ function vistaSala({ api, realtime, irA, fallar }) {
             botonCrear,
             crear('h2', {}, 'Esperan rival'),
             sala),
-        crear('section', {},
-            crear('h2', {}, 'Ranking'),
-            crear('table', { class: 'ranking' },
-                crear('thead', {}, crear('tr', {},
-                    ...['', 'Jugador', 'Ganadas', 'Jugadas', 'Puntos']
-                        .map((texto) => crear('th', { scope: 'col' }, texto)))),
-                ranking),
+        crear('section', { class: 'hoja' },
+            crear('h2', {}, 'Los más contagiosos'),
+            ranking,
             crear('p', { class: 'nota' }, 'Ganar da 3 puntos y empatar, 1.')));
 
     async function entrarEn(pedirPartida) {
@@ -94,7 +52,8 @@ function vistaSala({ api, realtime, irA, fallar }) {
     function pintarSala(partidas) {
         const ajenas = partidas.filter((partida) => partida.jugador1 !== yo.id);
         const filas = ajenas.map((partida) => crear('li', {},
-            crear('span', {}, partida.nombre),
+            crearMicrobio(1), // quien crea la partida juega con el virus
+            crear('span', { class: 'nombre' }, partida.nombre),
             crear('button', {
                 class: 'boton pequeno',
                 type: 'button',
@@ -109,14 +68,17 @@ function vistaSala({ api, realtime, irA, fallar }) {
     }
 
     function pintarRanking(jugadores) {
-        const filas = jugadores.map((jugador, indice) =>
-            crear('tr', { class: jugador.id === yo.id ? 'yo' : null },
-                ...[indice + 1, jugador.nombre, jugador.victorias, jugador.jugadas, jugador.puntos]
-                    .map((dato) => crear('td', {}, String(dato)))));
+        const maximo = Math.max(1, ...jugadores.map((jugador) => jugador.puntos));
+        const filas = jugadores.map((jugador) =>
+            crear('li', { class: jugador.id === yo.id ? 'yo' : null },
+                crear('span', { class: 'nombre' }, jugador.nombre,
+                    crear('small', {}, `${jugador.victorias} de ${jugador.jugadas} ganadas`)),
+                crearCadena(jugador.puntos / maximo),
+                crear('strong', {}, String(jugador.puntos),
+                    crear('span', { class: 'oculto' }, ' puntos'))));
 
         ranking.replaceChildren(...(filas.length ? filas : [
-            crear('tr', {}, crear('td', { colspan: 5, class: 'vacio' },
-                'Todavía no ha terminado ninguna partida.'))
+            crear('li', { class: 'vacio' }, 'Todavía no ha terminado ninguna partida.')
         ]));
     }
 
@@ -151,3 +113,9 @@ function vistaSala({ api, realtime, irA, fallar }) {
         }
     };
 }
+
+// Una fila de células: cuantos más puntos, más larga
+const CELULAS = 14;
+const crearCadena = (parte) => crear('span', { class: 'cadena', 'aria-hidden': 'true' },
+    ...Array.from({ length: Math.ceil(parte * CELULAS) }, (_, indice) =>
+        crear('i', { style: `--tam: ${(0.8 + Math.sin(indice * 2.3) * 0.25).toFixed(2)}` })));
